@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To-Do App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Container */
+.container {
+    background: #fff;
+    padding: 25px;
+    width: 420px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+/* Inputs */
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.input-group button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #4facfe;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.input-group button:hover {
+    background: #007bff;
+}
+
+/* Task Card */
+.task {
+    background: #f5f7fa;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.task.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+/* Task Header */
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Buttons */
+.actions {
+    margin-top: 8px;
+}
+
+.actions button {
+    padding: 6px 10px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.actions button:hover {
+    transform: scale(1.05);
+}
+
+/* Button Colors */
+.complete { background: #28a745; }
+.edit { background: #ffc107; color: black; }
+.delete { background: #dc3545; }
+
+/* Edit inputs */
+.edit-box input {
+    width: 100%;
+    margin: 4px 0;
+    padding: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>📝 To-Do App</h2>
+
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Enter task">
+        <input type="date" id="dateInput">
+        <input type="time" id="timeInput">
+        <button onclick="addTask()">Add Task</button>
+    </div>
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function save() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    let text = taskInput.value;
+    let date = dateInput.value;
+    let time = timeInput.value;
+
+    if (text.trim() === "") return alert("Enter task!");
+
+    tasks.push({ text, date, time, completed: false, editing: false });
+
+    taskInput.value = "";
+    dateInput.value = "";
+    timeInput.value = "";
+
+    save();
+    display();
+}
+
+function display() {
+    taskList.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        let div = document.createElement("div");
+        div.className = "task";
+        if (t.completed) div.classList.add("completed");
+
+        if (t.editing) {
+            div.innerHTML = `
+                <div class="edit-box">
+                    <input value="${t.text}" id="editText${i}">
+                    <input type="date" value="${t.date}" id="editDate${i}">
+                    <input type="time" value="${t.time}" id="editTime${i}">
+                </div>
+
+                <div class="actions">
+                    <button class="complete" onclick="saveEdit(${i})">Save</button>
+                    <button class="delete" onclick="cancelEdit(${i})">Cancel</button>
+                </div>
+            `;
+        } else {
+            div.innerHTML = `
+                <div class="task-header">
+                    <strong>${t.text}</strong>
+                    <span>${t.date || ""} ${t.time || ""}</span>
+                </div>
+
+                <div class="actions">
+                    <button class="complete" onclick="toggle(${i})">
+                        ${t.completed ? "Undo" : "Complete"}
+                    </button>
+                    <button class="edit" onclick="startEdit(${i})">Edit</button>
+                    <button class="delete" onclick="removeTask(${i})">Delete</button>
+                </div>
+            `;
+        }
+
+        taskList.appendChild(div);
+    });
+}
+
+function toggle(i) {
+    tasks[i].completed = !tasks[i].completed;
+    save();
+    display();
+}
+
+function removeTask(i) {
+    tasks.splice(i, 1);
+    save();
+    display();
+}
+
+function startEdit(i) {
+    tasks[i].editing = true;
+    display();
+}
+
+function saveEdit(i) {
+    tasks[i].text = document.getElementById("editText" + i).value;
+    tasks[i].date = document.getElementById("editDate" + i).value;
+    tasks[i].time = document.getElementById("editTime" + i).value;
+    tasks[i].editing = false;
+
+    save();
+    display();
+}
+
+function cancelEdit(i) {
+    tasks[i].editing = false;
+    display();
+}
+
+display();
+</script>
+
+</body>
+</html>
